@@ -1,0 +1,1565 @@
+<!doctype html>
+<html lang="en" class="transition-colors duration-300">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HTML to Android App Builder</title>
+    <!-- Tailwind compiled stylesheet from Vite -->
+    <link rel="stylesheet" href="/src/index.css" />
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- JSZip Library for client-side ZIP packaging -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <style>
+      /* Glassmorphism custom classes and gradients */
+      .glass-bg {
+        background: rgba(255, 255, 255, 0.45);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+      }
+      .dark .glass-bg {
+        background: rgba(17, 24, 39, 0.55);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .glow-accent {
+        box-shadow: 0 0 20px rgba(59, 130, 246, 0.15);
+      }
+      .dark .glow-accent {
+        box-shadow: 0 0 30px rgba(59, 130, 246, 0.25);
+      }
+      /* Custom scrollbars */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(156, 163, 175, 0.5);
+        border-radius: 3px;
+      }
+      .dark ::-webkit-scrollbar-thumb {
+        background: rgba(75, 85, 99, 0.5);
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-300 font-sans antialiased selection:bg-blue-500 selection:text-white">
+    <!-- Top Decorative Glow Grid (Ambient Background) -->
+    <div class="absolute top-0 left-1/4 w-96 h-96 bg-blue-400 dark:bg-blue-600 rounded-full mix-blend-multiply filter blur-3xl opacity-10 dark:opacity-20 pointer-events-none"></div>
+    <div class="absolute top-10 right-1/4 w-96 h-96 bg-purple-400 dark:bg-purple-600 rounded-full mix-blend-multiply filter blur-3xl opacity-10 dark:opacity-20 pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 py-8 relative">
+      <!-- Section: Header -->
+      <header class="flex flex-col md:flex-row md:items-center justify-between mb-8 pb-6 border-b border-slate-200 dark:border-slate-800 gap-4" id="app-header">
+        <div>
+          <div class="flex items-center gap-3">
+            <div class="p-2 bg-gradient-to-tr from-blue-500 to-indigo-600 text-white rounded-xl shadow-lg shadow-blue-500/20">
+              <i data-lucide="smartphone" class="w-6 h-6"></i>
+            </div>
+            <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-300 bg-clip-text text-transparent">
+              HTML to Android App Builder
+            </h1>
+          </div>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">
+            Build production-ready, custom Android WebView projects from local websites or online URLs.
+          </p>
+        </div>
+
+        <!-- Right Headers Actions (Dark mode toggle & quick actions) -->
+        <div class="flex items-center gap-3">
+          <button id="theme-toggle" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 transition shadow-sm cursor-pointer" title="Toggle theme">
+            <i data-lucide="sun" id="sun-icon" class="w-5 h-5 hidden dark:block text-amber-400 animate-pulse"></i>
+            <i data-lucide="moon" id="moon-icon" class="w-5 h-5 block dark:hidden text-indigo-600"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Layout Grid -->
+      <main class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- COLUMN 1: Configuration panel (7 columns) -->
+        <section class="lg:col-span-7 flex flex-col gap-6" id="settings-panel">
+          
+          <!-- Box 1: Build Mode Switching -->
+          <div class="glass-bg glow-accent p-6 rounded-2xl shadow-xl transition">
+            <h2 class="text-lg font-bold flex items-center gap-2 mb-4">
+              <i data-lucide="layers" class="w-5 h-5 text-blue-500"></i>
+              1. Choose Import Source
+            </h2>
+            
+            <div class="grid grid-cols-2 p-1 bg-slate-100 dark:bg-slate-900/80 rounded-xl mb-6">
+              <button id="tab-html" class="py-2.5 text-sm font-semibold rounded-lg transition-all text-center cursor-pointer bg-white dark:bg-slate-800 shadow-sm text-blue-600 dark:text-blue-400" onclick="switchMode('html')">
+                <i data-lucide="file-code" class="w-4 h-4 inline-block mr-1.5 -mt-0.5"></i>
+                Upload HTML
+              </button>
+              <button id="tab-url" class="py-2.5 text-sm font-semibold rounded-lg transition-all text-center cursor-pointer text-slate-600 dark:text-slate-400" onclick="switchMode('url')">
+                <i data-lucide="globe" class="w-4 h-4 inline-block mr-1.5 -mt-0.5"></i>
+                Website URL
+              </button>
+            </div>
+
+            <!-- Import Source Contents: HTML UPLAOD -->
+            <div id="mode-html-section" class="space-y-4">
+              <div id="drop-zone" class="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-8 text-center cursor-pointer hover:border-blue-500 dark:hover:border-blue-400 transition-colors bg-slate-50/50 dark:bg-slate-950/20 group relative overflow-hidden">
+                <input type="file" id="html-file-input" accept=".html" class="hidden" onchange="handleFileSelect(event)" />
+                <div class="space-y-3 pointer-events-none">
+                  <div class="w-12 h-12 mx-auto bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+                  </div>
+                  <div>
+                    <p class="font-semibold text-slate-700 dark:text-slate-300">Drag & drop your HTML file here</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">or click to browse from files (Max 5MB)</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Uploaded file state -->
+              <div id="file-info-box" class="hidden flex items-center justify-between p-3.5 bg-blue-50/70 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/50 rounded-xl">
+                <div class="flex items-center gap-3 overflow-hidden">
+                  <i data-lucide="file-check" class="w-5 h-5 text-emerald-500 flex-shrink-0"></i>
+                  <div class="truncate">
+                    <p id="uploaded-file-name" class="font-medium text-sm text-slate-800 dark:text-slate-200 truncate">index.html</p>
+                    <p id="uploaded-file-size" class="text-xs text-slate-500 dark:text-slate-400">12.5 KB</p>
+                  </div>
+                </div>
+                <button onclick="resetFile()" class="p-1.5 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 rounded-lg transition" title="Remove file">
+                  <i data-lucide="trash-2" class="w-4 h-4 text-red-500"></i>
+                </button>
+              </div>
+
+              <!-- HTML Direct Paste Alternative -->
+              <div class="accordion pt-2">
+                <button type="button" onclick="togglePasteEditor()" class="text-xs text-blue-600 dark:text-blue-400 font-semibold hover:underline flex items-center gap-1 cursor-pointer">
+                  <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                  <span id="paste-editor-toggle-text">Or paste custom HTML markup directly</span>
+                </button>
+                <div id="paste-editor-wrapper" class="hidden mt-3">
+                  <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Direct HTML Input</label>
+                  <textarea id="html-editor-textarea" rows="6" class="w-full text-xs font-mono p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="<!DOCTYPE html>&#10;<html>&#10;<body>&#10;  <h1>Hello Android!</h1>&#10;</body>&#10;</html>" oninput="handleEditorInput()"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Import Source Contents: WEBSITE URL -->
+            <div id="mode-url-section" class="hidden space-y-4">
+              <div>
+                <label for="app-url-input" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Website URL</label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                    <i data-lucide="link" class="w-4 h-4"></i>
+                  </span>
+                  <input type="url" id="app-url-input" value="https://example.com" class="w-full py-2.5 pl-10 pr-4 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 transition" placeholder="https://mywebsite.com" oninput="handleUrlInput()" />
+                </div>
+                <p class="text-xs text-slate-400 mt-1 flex items-center gap-1">
+                  <i data-lucide="alert-circle" class="w-3 h-3"></i>
+                  Note: Must start with http:// or https://
+                </p>
+              </div>
+
+              <!-- Quick Presets -->
+              <div>
+                <span class="text-xs font-semibold text-slate-400 block mb-2">Preset Examples:</span>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="setPlaceholderUrl('https://example.com')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer transition">
+                    Example.com
+                  </button>
+                  <button onclick="setPlaceholderUrl('https://news.ycombinator.com')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer transition">
+                    Hacker News
+                  </button>
+                  <button onclick="setPlaceholderUrl('https://wikipedia.org')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer transition">
+                    Wikipedia.org
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Box 2: Android App Branding & Metadata Configuration -->
+          <div class="glass-bg glow-accent p-6 rounded-2xl shadow-xl space-y-5 transition">
+            <h2 class="text-lg font-bold flex items-center gap-2">
+              <i data-lucide="settings" class="w-5 h-5 text-blue-500"></i>
+              2. App Package & Gradle Configuration
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- App Name -->
+              <div>
+                <label for="cfg-app-name" class="block text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">App Display Name</label>
+                <input type="text" id="cfg-app-name" value="My Web Native App" class="w-full p-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-blue-500 focus:outline-none transition" oninput="handleAppNameChange(event)" />
+              </div>
+
+              <!-- Package Name -->
+              <div>
+                <label for="cfg-pack-name" class="block text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">Package Identifier (App ID)</label>
+                <input type="text" id="cfg-pack-name" value="com.example.mynativeapp" class="w-full p-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-blue-500 focus:outline-none font-mono transition" oninput="validatePackageName()" />
+                <span id="pack-name-validation" class="text-[10px] text-emerald-500 mt-1 block">Valid format</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <!-- Version Name -->
+              <div>
+                <label for="cfg-ver-name" class="block text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">Version Name</label>
+                <input type="text" id="cfg-ver-name" value="1.0.0" class="w-full p-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-blue-500 focus:outline-none transition" oninput="updateFilePreview()" />
+              </div>
+
+              <!-- Version Code -->
+              <div>
+                <label for="cfg-ver-code" class="block text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">Version Code</label>
+                <input type="number" id="cfg-ver-code" value="1" min="1" class="w-full p-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-blue-500 focus:outline-none transition" oninput="updateFilePreview()" />
+              </div>
+
+              <!-- Orientation Selection -->
+              <div>
+                <label for="cfg-orientation" class="block text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">Screen Orientation</label>
+                <select id="cfg-orientation" class="w-full p-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-plat dark:bg-slate-900 focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer transition text-slate-800 dark:text-slate-200" onchange="updateFilePreview()">
+                  <option value="sensor">Auto Rotate (Default)</option>
+                  <option value="portrait">Lock Portrait</option>
+                  <option value="landscape">Lock Landscape</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Custom App Resources Assets Upload -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
+              
+              <!-- Loader Icon resource customizer -->
+              <div class="p-4 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-800">
+                <div class="flex items-center gap-2.5 mb-2-5">
+                  <div class="p-1 px-1.5 bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-lg">
+                    <i data-lucide="image" class="w-4 h-4"></i>
+                  </div>
+                  <span class="text-xs font-bold tracking-wide uppercase text-slate-600 dark:text-slate-400">Launcher App Icon</span>
+                </div>
+                <div class="grid grid-cols-4 items-center gap-3 mt-3">
+                  <div class="col-span-1 bg-white dark:bg-slate-950 aspect-square rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden group flex items-center justify-center p-1.5 shadow-inner">
+                    <img id="icon-preview-el" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><rect width='100' height='100' fill='%233b82f6'/><path d='M30,50 L50,70 L70,30' stroke='white' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>" class="w-full h-full object-cover rounded-lg" alt="App Icon Template" />
+                  </div>
+                  <div class="col-span-3 text-xs">
+                    <input type="file" id="icon-uploader" accept="image/*" class="hidden" onchange="processAssetUpload(event, 'icon')" />
+                    <button onclick="document.getElementById('icon-uploader').click()" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer mb-1 w-full text-center">
+                      Choose PNG / Jpeg
+                    </button>
+                    <span class="text-[10px] text-slate-400 block text-center">Auto-formatted for Android launchers (512x512px)</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Splash screen customizer -->
+              <div class="p-4 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-800">
+                <div class="flex items-center gap-2.5 mb-2-5">
+                  <div class="p-1 px-1.5 bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 rounded-lg">
+                    <i data-lucide="layout" class="w-4 h-4"></i>
+                  </div>
+                  <span class="text-xs font-bold tracking-wide uppercase text-slate-600 dark:text-slate-400">Launch Splash Backdrop</span>
+                </div>
+                <div class="grid grid-cols-4 items-center gap-3 mt-3">
+                  <div class="col-span-1 bg-white dark:bg-slate-950 aspect-square rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden group flex items-center justify-center p-1.5 shadow-inner">
+                    <img id="splash-preview-el" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='200' viewBox='0 0 100 200'><rect width='100' height='200' fill='%231e1e2e'/><circle cx='50' cy='100' r='15' fill='%236200ee'/></svg>" class="w-full h-full object-cover rounded-lg" alt="Splash Template" />
+                  </div>
+                  <div class="col-span-3 text-xs">
+                    <input type="file" id="splash-uploader" accept="image/*" class="hidden" onchange="processAssetUpload(event, 'splash')" />
+                    <button onclick="document.getElementById('splash-uploader').click()" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer mb-1 w-full text-center">
+                      Choose Backdrop
+                    </button>
+                    <span class="text-[10px] text-slate-400 block text-center">Default is Slate theme screen background</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Box 3: Android App Hardware & Feature Permissions -->
+          <div class="glass-bg glow-accent p-6 rounded-2xl shadow-xl space-y-4 transition">
+            <h2 class="text-lg font-bold flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-5 h-5 text-blue-500"></i>
+              3. Client Permissions & Offline Loading
+            </h2>
+
+            <!-- Matrix container -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Internet -->
+              <label class="flex items-start gap-3 p-3 bg-slate-50 dark:bg-slate-900/40 rounded-xl border border-slate-200/60 dark:border-slate-800/60 hover:bg-slate-100/50 dark:hover:bg-slate-800/40 transition cursor-pointer">
+                <input type="checkbox" id="perm-internet" checked class="mt-1 rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500 h-4.5 w-4.5 cursor-pointer" onchange="updateFilePreview()" />
+                <div class="text-xs">
+                  <div class="font-bold flex items-center gap-1.5">
+                    Internet Communication
+                    <span class="inline-block px-1.5 py-0.5 text-[8px] font-bold bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300 rounded">Standard</span>
+                  </div>
+                  <p class="text-slate-500 dark:text-slate-400 mt-0.5">Allows internal WebView to interface with remote websites or load API modules.</p>
+                </div>
+              </label>
+
+              <!-- Storage -->
+              <label class="flex items-start gap-3 p-3 bg-slate-50 dark:bg-slate-900/40 rounded-xl border border-slate-200/60 dark:border-slate-800/60 hover:bg-slate-100/50 dark:hover:bg-slate-800/40 transition cursor-pointer">
+                <input type="checkbox" id="perm-storage" class="mt-1 rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500 h-4.5 w-4.5 cursor-pointer" onchange="updateFilePreview()" />
+                <div class="text-xs">
+                  <span class="font-bold">Durable Storage</span>
+                  <p class="text-slate-500 dark:text-slate-400 mt-0.5">Grants app permission to read/write external SD storage for caching and file downloads.</p>
+                </div>
+              </label>
+
+              <!-- Camera -->
+              <label class="flex items-start gap-3 p-3 bg-slate-50 dark:bg-slate-900/40 rounded-xl border border-slate-200/60 dark:border-slate-800/60 hover:bg-slate-100/50 dark:hover:bg-slate-800/40 transition cursor-pointer">
+                <input type="checkbox" id="perm-camera" class="mt-1 rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500 h-4.5 w-4.5 cursor-pointer" onchange="updateFilePreview()" />
+                <div class="text-xs">
+                  <span class="font-bold">Device Camera Sensor</span>
+                  <p class="text-slate-500 dark:text-slate-400 mt-0.5">Binds camera hardware integrations allowing web capture forms directly inside android.</p>
+                </div>
+              </label>
+
+              <!-- Location -->
+              <label class="flex items-start gap-3 p-3 bg-slate-50 dark:bg-slate-900/40 rounded-xl border border-slate-200/60 dark:border-slate-800/60 hover:bg-slate-100/50 dark:hover:bg-slate-800/40 transition cursor-pointer">
+                <input type="checkbox" id="perm-location" class="mt-1 rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500 h-4.5 w-4.5 cursor-pointer" onchange="updateFilePreview()" />
+                <div class="text-xs">
+                  <span class="font-bold">Dynamic GPS location</span>
+                  <p class="text-slate-500 dark:text-slate-400 mt-0.5">Enables granular FINE/COARSE coordinates monitoring in Google Maps API setups inside app.</p>
+                </div>
+              </label>
+            </div>
+
+            <!-- Offline Mode Configuration -->
+            <div class="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800">
+              <div class="flex items-center justify-between p-3.5 bg-blue-50/45 dark:bg-slate-900/80 rounded-xl border border-blue-100/80 dark:border-slate-800">
+                <div class="flex gap-3">
+                  <div class="mt-0.5 p-1.5 bg-gradient-to-tr from-cyan-500 to-blue-500 text-white rounded-lg shadow-sm">
+                    <i data-lucide="wifi-off" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs font-bold flex items-center gap-2">
+                      Local Offline Assets Mode
+                      <span id="badge-offline-mode" class="inline-block px-1.5 py-0.5 text-[8px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 rounded">Available for Local HTML</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-450 mt-1 max-w-sm">
+                      Loads assets locally using <code class="font-mono text-blue-600 dark:text-blue-400">file:///android_asset/</code>. Fixes slow mobile loads.
+                    </p>
+                  </div>
+                </div>
+                <div class="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" id="cfg-offline-mode" checked class="sr-only peer" onchange="handleOfflineToggle()" />
+                  <div class="w-11 h-6 bg-slate-300 dark:bg-slate-800 rounded-full peer peer-focus:ring-2 peer-focus:ring-blue-500 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600 cursor-pointer"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- COLUMN 2: Preview pane & Output browser (5 columns) -->
+        <section class="lg:col-span-5 flex flex-col gap-6" id="preview-panel">
+          
+          <!-- Box 1: Simulated Virtual Device Screen Emulator -->
+          <div class="glass-bg glow-accent p-6 rounded-2xl shadow-xl flex flex-col items-center justify-center transition">
+            <h3 class="text-sm font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400 mb-4 text-center w-full flex items-center justify-between">
+              <span>Android Emulator UI Preview</span>
+              <span id="device-screen-status" class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 animate-pulse">● Device Live</span>
+            </h3>
+
+            <!-- Smartphone Frame Mockup -->
+            <div class="w-64 h-[440px] rounded-[36px] bg-slate-900 border-[10px] border-slate-950 shadow-2xl relative flex flex-col overflow-hidden ring-4 ring-slate-800 flex-shrink-0 animate-fade-in group">
+              <!-- Top Ear Piece Speaker & Camera Sensor -->
+              <div class="absolute top-[3px] left-1/2 -translate-x-1/2 w-28 h-5 bg-slate-950 rounded-full z-20 flex items-center justify-center gap-1.5">
+                <div class="w-12 h-1 bg-slate-800 rounded-full"></div>
+                <div class="w-2 h-2 bg-slate-900 rounded-full border border-slate-800"></div>
+              </div>
+
+              <!-- Top Mobile Native Bar Layout -->
+              <div class="h-6 bg-slate-900 text-slate-300 text-[10px] font-sans flex items-center justify-between px-5 pt-1.5 select-none z-10">
+                <span id="emulator-clock" class="font-semibold text-[9px]">14:15</span>
+                <div class="flex items-center gap-1.5 text-slate-400">
+                  <i data-lucide="wifi" class="w-3 h-3 text-emerald-400 text-[9px]"></i>
+                  <i data-lucide="signal" class="w-3 h-3 text-[9px]"></i>
+                  <i data-lucide="battery" class="w-3 h-3 text-[9px]"></i>
+                </div>
+              </div>
+
+              <!-- Simulated App Custom Top Navigation Header -->
+              <div class="h-10 bg-slate-800 text-white font-sans flex items-center justify-between px-3 select-none z-10 border-b border-slate-900/50">
+                <div class="flex items-center gap-2 overflow-hidden max-w-xs">
+                  <img id="nav-icon-preview" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%233b82f6'/></svg>" class="w-5 h-5 rounded object-cover border border-white/20" alt="Icon Preview" />
+                  <span id="nav-app-name" class="font-bold text-xs truncate max-w-36">My Native App</span>
+                </div>
+                <div class="flex items-center gap-1 text-slate-400">
+                  <i data-lucide="more-vertical" class="w-4 h-4 text-white"></i>
+                </div>
+              </div>
+
+              <!-- WebView Emulator Stage Window Screen -->
+              <div class="flex-1 bg-white relative flex flex-col overflow-hidden" id="virtual-screen-viewport">
+                <!-- HTML Live rendering frame -->
+                <iframe id="emulator-iframe" class="w-full h-full border-0 absolute top-0 left-0" src="about:blank" sandbox="allow-scripts allow-same-origin"></iframe>
+                
+                <!-- URL Preview fallback card -->
+                <div id="emulator-url-fallback" class="hidden absolute inset-0 bg-slate-100 flex flex-col items-center justify-center p-6 text-center select-none">
+                  <div class="p-3 bg-blue-50 text-blue-600 rounded-xl mb-3 shadow">
+                    <i data-lucide="globe" class="w-8 h-8"></i>
+                  </div>
+                  <h4 class="font-bold text-slate-800 text-sm">Remote URL Native Loading</h4>
+                  <p id="fallback-url-display" class="text-[10px] text-blue-500 font-mono break-all mt-1.5 px-3">https://example.com</p>
+                  <p class="text-[10px] text-slate-400 mt-2 max-w-xs leading-relaxed">
+                    Previews may show restriction if websites block iframe embed, but loads flawlessly on Android device.
+                  </p>
+                </div>
+
+                <!-- Empty Default Screen Setup -->
+                <div id="emulator-empty-state" class="absolute inset-0 bg-slate-50 dark:bg-slate-900 flex flex-col items-center justify-center p-6 text-center select-none">
+                  <i data-lucide="file-warning" class="w-10 h-10 text-slate-400 mb-2"></i>
+                  <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">No Web Source Selected</p>
+                  <p class="text-[10px] text-slate-405 mt-1 leading-relaxed">Customize app settings, upload a .html page or configure parameters to build APK project!</p>
+                </div>
+              </div>
+
+              <!-- Bottom Native Navigation Drawer Pill -->
+              <div class="h-6 bg-slate-950 flex items-center justify-center gap-10 select-none border-t border-slate-900/50 z-10">
+                <button class="p-1 text-slate-500 hover:text-slate-200" title="Back"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                <button class="w-3.5 h-3.5 rounded-full border-2 border-slate-500 hover:border-slate-300" title="Home"></button>
+                <div class="w-3.5 h-3.5 border-2 border-slate-500 hover:border-slate-300 rounded-sm" title="Recents"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Box 2: Android Studio Code Output Inspector (Interactive Files IDE) -->
+          <div class="glass-bg glow-accent p-6 rounded-2xl shadow-xl flex flex-col overflow-hidden transition">
+            <h2 class="text-sm font-bold tracking-wider uppercase text-slate-550 dark:text-slate-400 mb-3 flex items-center justify-between">
+              <span>Android Studio Files Inspector</span>
+              <span class="inline-flex px-1.5 py-0.5 text-[8px] font-mono bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300 rounded">SRC PREVIEW</span>
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 min-h-[300px]">
+              <!-- Files Folder Sidebar Tree Browser (4 columns) -->
+              <div class="md:col-span-4 bg-slate-100/75 dark:bg-slate-950/60 p-2.5 rounded-xl border border-slate-200/60 dark:border-slate-800 flex flex-col text-xs space-y-1.5 font-mono overflow-y-auto max-h-[340px]">
+                <div class="text-[10px] font-bold text-slate-400 px-1 mb-1 tracking-wider uppercase">Project App Files</div>
+                
+                <button onclick="selectPreviewFile('manifest')" id="btn-file-manifest" class="flex items-center gap-1.5 p-1.5 rounded transition hover:bg-slate-200 dark:hover:bg-slate-900 text-left cursor-pointer text-blue-600 dark:text-blue-400 bg-slate-200 dark:bg-slate-900">
+                  <i data-lucide="file-digit" class="w-3.5 h-3.5 text-blue-500"></i>
+                  <span>AndroidManifest.xml</span>
+                </button>
+                <button onclick="selectPreviewFile('java')" id="btn-file-java" class="flex items-center gap-1.5 p-1.5 rounded transition hover:bg-slate-200 dark:hover:bg-slate-900 text-left cursor-pointer">
+                  <i data-lucide="file-code" class="w-3.5 h-3.5 text-purple-500"></i>
+                  <span>MainActivity.java</span>
+                </button>
+                <button onclick="selectPreviewFile('layout')" id="btn-file-layout" class="flex items-center gap-1.5 p-1.5 rounded transition hover:bg-slate-200 dark:hover:bg-slate-900 text-left cursor-pointer">
+                  <i data-lucide="file-symlink" class="w-3.5 h-3.5 text-amber-500"></i>
+                  <span>activity_main.xml</span>
+                </button>
+                <button onclick="selectPreviewFile('gradle')" id="btn-file-gradle" class="flex items-center gap-1.5 p-1.5 rounded transition hover:bg-slate-200 dark:hover:bg-slate-900 text-left cursor-pointer">
+                  <i data-lucide="cpu" class="w-3.5 h-3.5 text-emerald-500"></i>
+                  <span>build.gradle</span>
+                </button>
+                <button onclick="selectPreviewFile('settings')" id="btn-file-settings" class="flex items-center gap-1.5 p-1.5 rounded transition hover:bg-slate-200 dark:hover:bg-slate-900 text-left cursor-pointer">
+                  <i data-lucide="sliders" class="w-3.5 h-3.5 text-slate-500"></i>
+                  <span>settings.gradle</span>
+                </button>
+                <button id="btn-file-readme" onclick="selectPreviewFile('readme')" class="flex items-center gap-1.5 p-1.5 rounded transition hover:bg-slate-200 dark:hover:bg-slate-900 text-left cursor-pointer">
+                  <i data-lucide="book-open" class="w-3.5 h-3.5 text-teal-500"></i>
+                  <span>README.md</span>
+                </button>
+                <button id="btn-file-workflow" onclick="selectPreviewFile('workflow')" class="flex items-center gap-1.5 p-1.5 rounded transition hover:bg-slate-200 dark:hover:bg-slate-900 text-left cursor-pointer">
+                  <i data-lucide="git-branch" class="w-3.5 h-3.5 text-indigo-500"></i>
+                  <span>workflows/android.yml</span>
+                </button>
+                <button id="btn-file-html" onclick="selectPreviewFile('html')" class="hidden flex items-center gap-1.5 p-1.5 rounded transition hover:bg-slate-200 dark:hover:bg-slate-900 text-left cursor-pointer">
+                  <i data-lucide="html5" class="w-3.5 h-3.5 text-rose-500"></i>
+                  <span>assets/index.html</span>
+                </button>
+              </div>
+
+              <!-- Virtual source files code window panel (8 columns) -->
+              <div class="md:col-span-8 bg-slate-900 text-slate-200 p-3 rounded-xl border border-slate-950 flex flex-col justify-between overflow-hidden">
+                <div class="flex items-center justify-between text-[10px] text-slate-400 font-mono border-b border-slate-800 pb-2 mb-2 select-none">
+                  <span id="ide-filename">AndroidManifest.xml</span>
+                  <button id="btn-copy-code" onclick="copyCurrentPreviewCode()" class="flex items-center gap-1 hover:text-white transition px-1.5 py-0.5 rounded hover:bg-slate-800 cursor-pointer">
+                    <i data-lucide="copy" class="w-3 h-3"></i>
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <div class="flex-1 overflow-x-auto min-h-[170px] select-text">
+                  <pre class="text-[10px] sm:text-[11px] font-mono leading-relaxed" id="code-preview-block">Select a file from sidebar to view code</pre>
+                </div>
+              </div>
+            </div>
+
+            <!-- APK Estimator & Summary Section -->
+            <div class="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3.5">
+              <div class="flex items-center justify-between text-xs p-3 bg-slate-50 dark:bg-slate-900/60 rounded-xl border border-slate-200 dark:border-slate-800/80">
+                <span class="font-bold flex items-center gap-1.5">
+                  <i data-lucide="info" class="w-4 h-4 text-blue-500"></i>
+                  Estimated APK Size:
+                </span>
+                <span id="panel-apk-size" class="font-mono font-bold text-indigo-600 dark:text-indigo-400 text-sm">~1.45 MB</span>
+              </div>
+
+              <!-- Actions generate and Download project triggers -->
+              <div id="generation-section" class="pt-1.5">
+                <!-- Check validations helper alert -->
+                <div id="validation-errors-alert" class="hidden mb-3 p-3 bg-amber-50 dark:bg-amber-950/20 text-xs text-amber-700 dark:text-amber-450 border border-amber-200 dark:border-amber-900/30 rounded-xl">
+                  <div class="font-bold flex items-center gap-1"><i data-lucide="alert-triangle" class="w-4 h-4"></i> Form Incomplete</div>
+                  <p class="mt-1" id="validation-errors-text">App Package ID must follow a valid Android standard.</p>
+                </div>
+
+                <button id="btn-generate-project" onclick="startProjectCompilation()" class="w-full py-3 px-5 sm:px-6 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-sm rounded-xl shadow-lg hover:shadow-indigo-500/10 active:scale-95 transition-all text-center flex items-center justify-center gap-2 cursor-pointer">
+                  <i data-lucide="sparkles" class="w-4.5 h-4.5 animate-bounce"></i>
+                  <span>Generate APK Project Templates</span>
+                </button>
+
+                <!-- Processing Compilation Steps Status Loader -->
+                <div id="compilation-loader-box" class="hidden mt-4 space-y-3">
+                  <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+                    <span id="compiler-status-label">Compiling dependencies...</span>
+                    <span id="compiler-status-percent">40%</span>
+                  </div>
+                  <div class="w-full bg-slate-200 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                    <div id="compiler-progress-bar" class="bg-gradient-to-r from-blue-500 to-indigo-600 h-full w-2/5 transition-all duration-300"></div>
+                  </div>
+                  <!-- Staggered steps -->
+                  <div class="text-[10px] font-mono text-slate-400 select-none" id="compiler-console-logs">> Generating Android structure templates...</div>
+                </div>
+
+                <!-- Download direct button triggers -->
+                <button id="btn-download-project" onclick="triggerGradleZipDownload()" class="hidden w-full mt-3 py-3 px-6 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm rounded-xl shadow-md active:scale-95 transition-all text-center flex items-center justify-center gap-2 cursor-pointer animate-pulse">
+                  <i data-lucide="download" class="w-4.5 h-4.5"></i>
+                  <span>Download .ZIP Source Project</span>
+                </button>
+
+                <!-- Premium Interactive Tutorial Box -->
+                <div class="mt-4 border border-slate-200/60 dark:border-slate-800/80 rounded-xl overflow-hidden bg-slate-100/40 dark:bg-slate-900/40 text-xs">
+                  <button type="button" onclick="toggleTutorialAccordion()" class="w-full flex items-center justify-between p-3.5 cursor-pointer text-slate-700 dark:text-slate-300 hover:bg-slate-200/50 dark:hover:bg-slate-800/30 transition select-none">
+                    <span class="font-bold flex items-center gap-1.5"><i data-lucide="help-circle" class="w-4 h-4 text-blue-500"></i> How to Get APK file?</span>
+                    <i data-lucide="chevron-down" id="tutorial-arrow" class="w-4 h-4 transition-transform duration-200"></i>
+                  </button>
+                  <div id="tutorial-content" class="hidden p-4 border-t border-slate-200/60 dark:border-slate-800/80 space-y-4 text-slate-650 dark:text-slate-400">
+                    <div>
+                      <p class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1">
+                        <span class="w-4.5 h-4.5 inline-flex items-center justify-center rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300 text-[10px] font-bold">A</span>
+                        Option 1: 1-Click FREE Cloud Compilation (No software install required!)
+                      </p>
+                      <p class="mt-1 leading-relaxed text-[11px] text-slate-500">
+                        We have auto-generated a complete <code class="font-mono text-indigo-600 dark:text-indigo-400 bg-slate-150 dark:bg-slate-900/65 px-1 rounded text-[10px]">.github/workflows/android.yml</code> workflow configuration inside your downloaded ZIP package!
+                      </p>
+                      <ol class="list-decimal ml-5 mt-1.5 space-y-1 text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
+                        <li>Create a free, new public or private repository on <a href="https://github.com" target="_blank" class="text-blue-500 hover:underline">GitHub</a>.</li>
+                        <li>Extract your downloaded ZIP, push/upload all folders directly onto the GitHub repository's main branch.</li>
+                        <li>Click on the <b>"Actions" tab</b> of your GitHub repository.</li>
+                        <li>Find and trigger the <b>"Compile Android App (APK)"</b> workflow.</li>
+                        <li>Wait ~90 seconds—then download your freshly compiled, installable <code class="font-mono text-emerald-600 dark:text-emerald-400 text-[10px]">app-debug.apk</code> directly from the action artifact downloads!</li>
+                      </ol>
+                    </div>
+                    <div class="pt-2 border-t border-slate-200/60 dark:border-slate-800/50">
+                      <p class="font-bold text-slate-800 dark:text-slate-250 flex items-center gap-1">
+                        <span class="w-4.5 h-4.5 inline-flex items-center justify-center rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300 text-[10px] font-bold">B</span>
+                        Option 2: Local Compilation in Android Studio
+                      </p>
+                      <ol class="list-decimal ml-5 mt-1.5 space-y-1 text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
+                        <li>Install free <a href="https://developer.android.com/studio" target="_blank" class="text-blue-500 hover:underline">Android Studio SDK</a> on your computer.</li>
+                        <li>Open the program and select <b>"Open"</b>—navigate to your extracted package root directory folder.</li>
+                        <li>Wait ~1-2 minutes for Gradle wrapper to automatically download and sync all libraries in the background.</li>
+                        <li>In the top toolbar, click: <b class="text-zinc-800 dark:text-zinc-205">Build</b> > <b class="text-zinc-800 dark:text-zinc-205">Build Bundle(s) / APK(s)</b> > <b class="text-zinc-800 dark:text-zinc-205">Build APK(s)</b>.</li>
+                        <li>In under 30 seconds, Gradle will compile your package. Click the "Locate" bubble popup to get your ready-to-run installation APK file!</li>
+                      </ol>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Section Footer App Credits -->
+      <footer class="mt-16 text-center text-xs text-slate-400 dark:text-slate-500 border-t border-slate-200 dark:border-slate-800 pt-6">
+        <p>© 2026 HTML to Android App Builder • Built in Sandboxed Safe Native Developer Workspace</p>
+      </footer>
+    </div>
+
+    <!-- Notification Toast System -->
+    <div id="toast-notification" class="fixed bottom-6 right-6 p-4 glass-bg max-w-sm rounded-xl shadow-2xl border border-slate-200 dark:border-slate-800 flex items-start gap-3 transform translate-y-20 opacity-0 transition-all duration-300 z-50 pointer-events-none">
+      <div id="toast-icon-wrap" class="p-1 text-emerald-500 bg-emerald-500/10 rounded-lg">
+        <i data-lucide="check" class="w-5 h-5" id="toast-icon"></i>
+      </div>
+      <div>
+        <p id="toast-title" class="font-bold text-xs text-slate-800 dark:text-slate-200">Changes Saved Successfully</p>
+        <p id="toast-msg" class="text-[10px] text-slate-405 mt-1 leading-relaxed">App configurations and WebView variables compiled.</p>
+      </div>
+    </div>
+
+    <!-- Core App Builder Javascript Logic Script -->
+    <script>
+      // State Variables
+      let currentMode = 'html'; // 'html' or 'url'
+      let uploadedHtmlContent = '';
+      let uploadedHtmlName = '';
+      let uploadedHtmlSize = 0;
+      let appIconBase64 = null;
+      let splashScreenBase64 = null;
+
+      // Current active inspector file key
+      let currentInspectorFile = 'manifest';
+
+      // Live App configurations
+      const config = {
+        get appName() { return document.getElementById('cfg-app-name').value.trim() || 'My Web Native App'; },
+        get packageName() { return document.getElementById('cfg-pack-name').value.trim() || 'com.example.mynativeapp'; },
+        get versionName() { return document.getElementById('cfg-ver-name').value.trim() || '1.0.0'; },
+        get versionCode() { return document.getElementById('cfg-ver-code').value.trim() || '1'; },
+        get orientation() { return document.getElementById('cfg-orientation').value; },
+        get appUrl() { return document.getElementById('app-url-input').value.trim() || 'https://example.com'; },
+        get permInternet() { return document.getElementById('perm-internet').checked; },
+        get permStorage() { return document.getElementById('perm-storage').checked; },
+        get permCamera() { return document.getElementById('perm-camera').checked; },
+        get permLocation() { return document.getElementById('perm-location').checked; },
+        get offlineMode() { return currentMode === 'html' && document.getElementById('cfg-offline-mode').checked; }
+      };
+
+      // Lifecycle Initializer
+      window.addEventListener('DOMContentLoaded', () => {
+        // Theme initialization
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        if (savedTheme === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+
+        // Clock emulation
+        updateEmulatorClock();
+        setInterval(updateEmulatorClock, 30000);
+
+        // Bind Theme Toggle Events
+        document.getElementById('theme-toggle').addEventListener('click', toggleThemeMode);
+
+        // Bind Drag Drop Event Handles
+        setupDropZone();
+
+        // Boot default layout
+        switchMode('html');
+        loadSampleHTML();
+        validatePackageName();
+
+        // Initiate icons renders
+        lucide.createIcons();
+      });
+
+      // Update real time Android clock on emulator mock
+      function updateEmulatorClock() {
+        const now = new Date();
+        const mins = String(now.getMinutes()).padStart(2, '0');
+        const clockStr = `${now.getHours()}:${mins}`;
+        document.getElementById('emulator-clock').textContent = clockStr;
+      }
+
+      // Theme logic switcher
+      function toggleThemeMode() {
+        if (document.documentElement.classList.contains('dark')) {
+          document.documentElement.classList.remove('dark');
+          localStorage.setItem('theme', 'light');
+          showToast('Light Theme Enabled', 'Switched application view to crisp high-contrast light mode.', 'sun');
+        } else {
+          document.documentElement.classList.add('dark');
+          localStorage.setItem('theme', 'dark');
+          showToast('Dark Theme Enabled', 'Switched application view to sleek cyber glassmorphic dark mode.', 'moon');
+        }
+      }
+
+      // Mode switching UI and States
+      function switchMode(mode) {
+        currentMode = mode;
+        const tabHtml = document.getElementById('tab-html');
+        const tabUrl = document.getElementById('tab-url');
+        const sectHtml = document.getElementById('mode-html-section');
+        const sectUrl = document.getElementById('mode-url-section');
+        const offlineToggle = document.getElementById('cfg-offline-mode');
+
+        if (mode === 'html') {
+          // Tabs visual changes
+          tabHtml.className = 'py-2.5 text-sm font-semibold rounded-lg transition-all text-center cursor-pointer bg-white dark:bg-slate-800 shadow-sm text-blue-600 dark:text-blue-400';
+          tabUrl.className = 'py-2.5 text-sm font-semibold rounded-lg transition-all text-center cursor-pointer text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300';
+          
+          sectHtml.classList.remove('hidden');
+          sectUrl.classList.add('hidden');
+          
+          document.getElementById('btn-file-html').classList.remove('hidden');
+          
+          // Allow offline trigger
+          offlineToggle.disabled = false;
+          offlineToggle.checked = true;
+          document.getElementById('badge-offline-mode').className = 'inline-block px-1.5 py-0.5 text-[8px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 rounded';
+          document.getElementById('badge-offline-mode').textContent = 'Available for Local HTML';
+        } else {
+          tabUrl.className = 'py-2.5 text-sm font-semibold rounded-lg transition-all text-center cursor-pointer bg-white dark:bg-slate-800 shadow-sm text-blue-600 dark:text-blue-400';
+          tabHtml.className = 'py-2.5 text-sm font-semibold rounded-lg transition-all text-center cursor-pointer text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300';
+          
+          sectUrl.classList.remove('hidden');
+          sectHtml.classList.add('hidden');
+          
+          document.getElementById('btn-file-html').classList.add('hidden');
+          
+          // Disable offline asset trigger
+          offlineToggle.checked = false;
+          offlineToggle.disabled = true;
+          document.getElementById('badge-offline-mode').className = 'inline-block px-1.5 py-0.5 text-[8px] font-bold bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400 rounded';
+          document.getElementById('badge-offline-mode').textContent = 'Requires Local HTML Mode';
+        }
+
+        updateEmulatorScreen();
+        estimateApkSize();
+        updateFilePreview();
+      }
+
+      // Drag Drop File Zone Handles
+      function setupDropZone() {
+        const dropZone = document.getElementById('drop-zone');
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+          dropZone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropZone.classList.add('border-blue-500', 'bg-blue-50/20', 'dark:bg-blue-950/10');
+          }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+          dropZone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropZone.classList.remove('border-blue-500', 'bg-blue-50/20', 'dark:bg-blue-950/10');
+          }, false);
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+          const dt = e.dataTransfer;
+          const files = dt.files;
+          if (files.length) {
+            handleUploadedFile(files[0]);
+          }
+        });
+
+        dropZone.addEventListener('click', () => {
+          document.getElementById('html-file-input').click();
+        });
+      }
+
+      function handleFileSelect(e) {
+        const files = e.target.files;
+        if (files.length) {
+          handleUploadedFile(files[0]);
+        }
+      }
+
+      function handleUploadedFile(file) {
+        if (!file.name.endsWith('.html')) {
+          showToast('Invalid File Type', 'Please upload a complete webpage file with an .html extension.', 'x-circle', 'red');
+          return;
+        }
+        if (file.size > 5 * 1024 * 1024) { // 5MB Limit
+          showToast('File Too Large', 'Maximum HTML source upload size is capped at 5 megabytes.', 'x-circle', 'amber');
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          uploadedHtmlContent = e.target.result;
+          uploadedHtmlName = file.name;
+          uploadedHtmlSize = file.size;
+
+          // Populate Direct Textarea as backup sync
+          document.getElementById('html-editor-textarea').value = uploadedHtmlContent;
+
+          // Toggle visual info
+          document.getElementById('uploaded-file-name').textContent = uploadedHtmlName;
+          document.getElementById('uploaded-file-size').textContent = (uploadedHtmlSize / 1024).toFixed(1) + ' KB';
+          document.getElementById('file-info-box').classList.remove('hidden');
+
+          showToast('HTML Webpage Uploaded', `Successfully loaded ${uploadedHtmlName} into local builder assets.`, 'check-circle');
+          updateEmulatorScreen();
+          estimateApkSize();
+          updateFilePreview();
+        };
+        reader.readAsText(file);
+      }
+
+      function resetFile() {
+        uploadedHtmlContent = '';
+        uploadedHtmlName = '';
+        uploadedHtmlSize = 0;
+        document.getElementById('html-file-input').value = '';
+        document.getElementById('file-info-box').classList.add('hidden');
+        document.getElementById('html-editor-textarea').value = '';
+        
+        loadSampleHTML();
+        showToast('Local Webpage Reset', 'Restored default template assets.', 'info');
+      }
+
+      // Load a friendly beautiful basic template index.html as fallback placeholder
+      function loadSampleHTML() {
+        uploadedHtmlContent = `<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: sans-serif; background: linear-gradient(135deg, #1e1b4b, #311042); color: white; text-align: center; padding: 2rem; margin: 0; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+    h1 { margin: 0 0 10px 0; font-size: 24px; text-shadow: 0 2px 10px rgba(99,102,241,0.5); }
+    p { margin: 0 0 20px 0; font-size: 14px; opacity: 0.8; }
+    .card { background: rgba(255,255,255,0.1); backdrop-filter: blur(8px); padding: 20px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.2); max-width: 320px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Your Android Webview</h1>
+    <p>This is a live virtual preview of your HTML application source code rendered directly as it will load on high-density displays.</p>
+  </div>
+</body>
+</html>`;
+        uploadedHtmlName = 'index.html (Default Template)';
+        uploadedHtmlSize = uploadedHtmlContent.length;
+        
+        // Sync direct input box
+        document.getElementById('html-editor-textarea').value = uploadedHtmlContent;
+        updateEmulatorScreen();
+        updateFilePreview();
+      }
+
+      // Editor Paste HTML inputs
+      let checkTextareaTimeout;
+      function handleEditorInput() {
+        clearTimeout(checkTextareaTimeout);
+        checkTextareaTimeout = setTimeout(() => {
+          uploadedHtmlContent = document.getElementById('html-editor-textarea').value;
+          uploadedHtmlName = "pasted-content.html";
+          uploadedHtmlSize = uploadedHtmlContent.length;
+
+          // Toggle visual info
+          document.getElementById('uploaded-file-name').textContent = "Pasted Rich HTML Document";
+          document.getElementById('uploaded-file-size').textContent = (uploadedHtmlSize / 1024).toFixed(1) + ' KB';
+          document.getElementById('file-info-box').classList.remove('hidden');
+
+          updateEmulatorScreen();
+          estimateApkSize();
+          updateFilePreview();
+        }, 500);
+      }
+
+      function togglePasteEditor() {
+        const wrapper = document.getElementById('paste-editor-wrapper');
+        const text = document.getElementById('paste-editor-toggle-text');
+        if (wrapper.classList.contains('hidden')) {
+          wrapper.classList.remove('hidden');
+          text.textContent = 'Hide direct markup text editor';
+        } else {
+          wrapper.classList.add('hidden');
+          text.textContent = 'Or paste custom HTML markup directly';
+        }
+      }
+
+      // Website URL inputs
+      let urlInputTimeout;
+      function handleUrlInput() {
+        clearTimeout(urlInputTimeout);
+        urlInputTimeout = setTimeout(() => {
+          updateEmulatorScreen();
+          updateFilePreview();
+        }, 600);
+      }
+
+      function setPlaceholderUrl(val) {
+        document.getElementById('app-url-input').value = val;
+        updateEmulatorScreen();
+        updateFilePreview();
+        showToast('URL Preset Loaded', `Set endpoint URL target to ${val}.`, 'globe');
+      }
+
+      function handleAppNameChange(e) {
+        const nameVal = e.target.value.trim();
+        document.getElementById('nav-app-name').textContent = nameVal || 'My Native App';
+        
+        // Auto-generate packages
+        if (nameVal) {
+          const formatted = nameVal.toLowerCase().replace(/[^a-z0-9]/g, '');
+          document.getElementById('cfg-pack-name').value = `com.example.${formatted || 'nativeapp'}`;
+          validatePackageName();
+        }
+        updateFilePreview();
+      }
+
+      // Validate Package Identifier ID
+      function validatePackageName() {
+        const input = document.getElementById('cfg-pack-name');
+        const validationMsg = document.getElementById('pack-name-validation');
+        const pathRegex = /^[a-z][a-z0-0_]*(\.[a-z][a-z0-9_]*)+$/i;
+        
+        if (pathRegex.test(input.value)) {
+          validationMsg.textContent = 'Perfect Package Name Identifier';
+          validationMsg.className = 'text-[10px] text-emerald-500 mt-1 block';
+          document.getElementById('validation-errors-alert').classList.add('hidden');
+          return true;
+        } else {
+          validationMsg.textContent = 'Incorrect Package format (Requires hierarchy e.g. com.company.app)';
+          validationMsg.className = 'text-[10px] text-rose-500 mt-1 block';
+          return false;
+        }
+      }
+
+      // Offline toggling
+      function handleOfflineToggle() {
+        estimateApkSize();
+        updateFilePreview();
+      }
+
+      // Resource items file uploader processors
+      function processAssetUpload(event, type) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const resBase64 = e.target.result;
+          if (type === 'icon') {
+            appIconBase64 = resBase64;
+            document.getElementById('icon-preview-el').src = resBase64;
+            document.getElementById('nav-icon-preview').src = resBase64;
+            showToast('App Icon Image Uploaded', 'Device app launcher assets successfully updated.', 'image');
+          } else if (type === 'splash') {
+            splashScreenBase64 = resBase64;
+            document.getElementById('splash-preview-el').src = resBase64;
+            showToast('Splash Screen Theme Selected', 'App launch loading background successfully customized.', 'layout');
+          }
+          estimateApkSize();
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // Live Virtual Emulator View updates
+      function updateEmulatorScreen() {
+        const iframe = document.getElementById('emulator-iframe');
+        const urlFallbackBox = document.getElementById('emulator-url-fallback');
+        const emptyBox = document.getElementById('emulator-empty-state');
+
+        if (currentMode === 'html') {
+          urlFallbackBox.classList.add('hidden');
+          emptyBox.classList.add('hidden');
+          iframe.classList.remove('hidden');
+          
+          if (uploadedHtmlContent) {
+            // Inject html into sandboxed iframe using blob to permit safe local preview execution
+            const blob = new Blob([uploadedHtmlContent], { type: 'text/html' });
+            iframe.src = URL.createObjectURL(blob);
+          } else {
+            iframe.src = 'about:blank';
+          }
+        } else {
+          // Website URL Preview
+          iframe.classList.add('hidden');
+          emptyBox.classList.add('hidden');
+          urlFallbackBox.classList.remove('hidden');
+          
+          const rawUrl = config.appUrl;
+          document.getElementById('fallback-url-display').textContent = rawUrl;
+        }
+      }
+
+      // APK Size Estimator calculations
+      function estimateApkSize() {
+        let sizeMegaBytes = 1.25; // Standard base empty WebView Android Application skeleton overhead
+
+        // Add size of HTML webpage if local assets is chosen
+        if (currentMode === 'html') {
+          sizeMegaBytes += (uploadedHtmlSize / (1024 * 1024));
+        }
+
+        // Add permission overlays size
+        if (config.permCamera) sizeMegaBytes += 0.08;
+        if (config.permLocation) sizeMegaBytes += 0.12;
+        if (config.permStorage) sizeMegaBytes += 0.05;
+
+        // Custom Launcher Icon size additions
+        if (appIconBase64) sizeMegaBytes += 0.09;
+        if (splashScreenBase64) sizeMegaBytes += 0.22;
+
+        document.getElementById('panel-apk-size').textContent = `~${sizeMegaBytes.toFixed(2)} MB`;
+      }
+
+      // Dynamic source code previews generator
+      function generateCodeFile(fileKey) {
+        const pName = config.packageName;
+        const aName = config.appName;
+        const vName = config.versionName;
+        const vCode = config.versionCode;
+        const screenRotation = config.orientation;
+        
+        let orientationAttr = '';
+        if (screenRotation === 'portrait') orientationAttr = ' android:screenOrientation="portrait"';
+        else if (screenRotation === 'landscape') orientationAttr = ' android:screenOrientation="landscape"';
+
+        // Permissions injection
+        let permTags = '';
+        if (config.permInternet) permTags += '    <uses-permission android:name="android.permission.INTERNET" />\n';
+        if (config.permStorage) {
+          permTags += '    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />\n';
+          permTags += '    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />\n';
+        }
+        if (config.permCamera) permTags += '    <uses-permission android:name="android.permission.CAMERA" />\n';
+        if (config.permLocation) {
+          permTags += '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n';
+          permTags += '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n';
+        }
+
+        // Action loading paths
+        let javaLoadAction = '';
+        if (currentMode === 'html') {
+          javaLoadAction = 'myWebView.loadUrl("file:///android_asset/index.html");';
+        } else {
+          javaLoadAction = `myWebView.loadUrl("${config.appUrl}");`;
+        }
+
+        switch (fileKey) {
+          case 'manifest':
+            return `<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="${pName}">
+
+${permTags}
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="${aName}"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+        
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"${orientationAttr}
+            android:configChanges="orientation|screenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>`;
+
+          case 'java':
+            return `package ${pName};
+
+import android.os.Bundle;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.webkit.WebChromeClient;
+import android.webkit.PermissionRequest;
+import android.os.Build;
+import androidx.appcompat.app.AppCompatActivity;
+
+/**
+ * Built using HTML to Android App Builder
+ * Native wrapper container activity handles standard client web interface.
+ */
+public class MainActivity extends AppCompatActivity {
+    private WebView myWebView;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        myWebView = (WebView) findViewById(R.id.webview);
+        WebSettings webSettings = myWebView.getSettings();
+        
+        // Standard Web Module configurations
+        webSettings.setJavaScriptEnabled(true);
+        webSettings.setDomStorageEnabled(true);
+        webSettings.setDatabaseEnabled(true);
+        webSettings.setAllowFileAccess(true);
+        webSettings.setAllowContentAccess(true);
+        webSettings.setLoadWithOverviewMode(true);
+        webSettings.setUseWideViewPort(true);
+
+        // Standard Navigation Redirection Safe Override Hooks
+        myWebView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                view.loadUrl(url);
+                return true;
+            }
+        });
+
+        // Grant web camera and loc permissions dynamically
+        myWebView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(final PermissionRequest request) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    request.grant(request.getResources());
+                }
+            }
+        });
+
+        // Load Content Trigger
+        ${javaLoadAction}
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (myWebView.canGoBack()) {
+            myWebView.goBack();
+        } else {
+            super.onBackPressed();
+        }
+    }
+}`;
+
+          case 'layout':
+            return `<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout 
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <WebView
+        android:id="@+id/webview"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>`;
+
+          case 'gradle':
+            return `plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace '${pName}'
+    compileSdk 33
+
+    defaultConfig {
+        applicationId "${pName}"
+        minSdk 21
+        targetSdk 33
+        versionCode ${vCode}
+        versionName "${vName}"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.9.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+}`;
+
+          case 'settings':
+            return `pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "${aName}"
+include ':app'`;
+
+          case 'html':
+            return uploadedHtmlContent;
+
+          case 'readme':
+            return `# ${config.appName} - Android WebView Companion
+
+Your Android App starter code project has been successfully assembled and is structured for direct IDE utilization.
+
+## 🚀 Rapid Translation to APK
+
+Here are 2 clean, streamlined options to generate your installable Android \`.apk\` package.
+
+### Option A: Clean 1-Click Cloud Compile (No installation required)
+1. Initialize a new, private or public GitHub repository.
+2. Upload/Push these extracted workspace files directly into the repository.
+3. Select the **Actions** tab on your GitHub repository.
+4. Locate the **Compile Android App (APK)** action, then click Run workflow.
+5. In ~90 seconds, click the successful action and scroll to download your signed, installable \`completed-android-apk\` package!
+
+### Option B: Local Android Studio Build
+1. Install [Android Studio Bumblebee / Giraffe](https://developer.android.com/studio) or newer.
+2. Choose **Open** inside Android Studio, then select this project folder root.
+3. Allow Gradle to automatically sync structure buffers. This might take 1-2 minutes for background downloads on first launch.
+4. Select **Build** -> **Build Bundle(s) / APK(s)** -> **Build APK(s)**.
+5. In seconds, locate your final binaries in:
+   \`app/build/outputs/apk/debug/app-debug.apk\`
+
+## 🛠 Project Config Details
+- **App Display Name:** ${config.appName}
+- **Device Package Name:** ${config.packageName}
+- **Launch Orientation Mode:** ${config.orientation}
+- **Version Release:** Name: ${config.versionName}, Code: ${config.versionCode}`;
+
+          case 'workflow':
+            return `name: Compile Android App (APK)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout Source Codes
+      uses: actions/checkout@v3
+
+    - name: Set up JDK JDK-17
+      uses: actions/setup-java@v3
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+        cache: gradle
+
+    - name: Download and set up Gradle Wrapper
+      run: |
+        gradle wrapper --gradle-version 8.0.2
+
+    - name: Ensure Executable files
+      run: chmod +x gradlew
+
+    - name: Trigger Build Assemble Debug APK binaries
+      run: ./gradlew assembleDebug
+
+    - name: Upload Output APK
+      uses: actions/upload-artifact@v3
+      with:
+        name: completed-android-apk
+        path: app/build/outputs/apk/debug/app-debug.apk`;
+            
+          default:
+            return '';
+        }
+      }
+
+      // IDE sidebars selection handles
+      function selectPreviewFile(fileKey) {
+        currentInspectorFile = fileKey;
+        
+        // Remove active colors from all
+        const keys = ['manifest', 'java', 'layout', 'gradle', 'settings', 'html', 'readme', 'workflow'];
+        keys.forEach(k => {
+          const el = document.getElementById(`btn-file-${k}`);
+          if (el) {
+            el.className = 'flex items-center gap-1.5 p-1.5 rounded transition hover:bg-slate-200 dark:hover:bg-slate-900 text-left cursor-pointer text-slate-705 dark:text-slate-350';
+          }
+        });
+
+        // Set active colors
+        const activeBtn = document.getElementById(`btn-file-${fileKey}`);
+        if (activeBtn) {
+          activeBtn.className = 'flex items-center gap-1.5 p-1.5 rounded transition bg-slate-200 dark:bg-slate-950/60 text-blue-600 dark:text-blue-400 text-left font-bold cursor-pointer';
+        }
+
+        // Set IDE filename top text
+        const filenames = {
+          manifest: 'AndroidManifest.xml',
+          java: 'MainActivity.java',
+          layout: 'activity_main.xml',
+          gradle: 'build.gradle',
+          settings: 'settings.gradle',
+          html: 'assets/index.html',
+          readme: 'README.md',
+          workflow: '.github/workflows/android.yml'
+        };
+        document.getElementById('ide-filename').textContent = filenames[fileKey] || '';
+
+        // Display updated source code panel
+        document.getElementById('code-preview-block').textContent = generateCodeFile(fileKey);
+      }
+
+      function updateFilePreview() {
+        // Redraw content of whichever item is selected
+        selectPreviewFile(currentInspectorFile);
+      }
+
+      // Copy source block
+      function copyCurrentPreviewCode() {
+        const text = document.getElementById('code-preview-block').textContent;
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('Code Copied!', 'Android file content pasted to development system clipboard.', 'copy', 'indigo');
+        }).catch(() => {
+          showToast('Copy Failed', 'Failed to read script window text.', 'alert-triangle', 'rose');
+        });
+      }
+
+      // Compilation Sequence Generation trigger process
+      let generatedZipData = null;
+
+      function startProjectCompilation() {
+        if (!validatePackageName()) {
+          document.getElementById('validation-errors-alert').classList.remove('hidden');
+          window.location.hash = "validation-errors-alert";
+          return;
+        }
+
+        document.getElementById('validation-errors-alert').classList.add('hidden');
+        const loader = document.getElementById('compilation-loader-box');
+        const btnGen = document.getElementById('btn-generate-project');
+        const btnDl = document.getElementById('btn-download-project');
+
+        // Hide download till ready
+        btnDl.classList.add('hidden');
+        loader.classList.remove('hidden');
+        btnGen.disabled = true;
+        btnGen.classList.add('opacity-50', 'pointer-events-none');
+
+        // Progress bar simulation values
+        let progress = 0;
+        const steps = [
+          'Analyzing build dependencies schema...',
+          'Scaffolding Gradle build templates...',
+          'Packaging assets modules & launcher resources...',
+          'Integrating Android WebView browser hooks...',
+          'Validating XML resource manifests...',
+          'Compression archiving compiled Gradle structure...'
+        ];
+
+        const interval = setInterval(() => {
+          progress += 5;
+          document.getElementById('compiler-progress-bar').style.width = `${progress}%`;
+          document.getElementById('compiler-status-percent').textContent = `${progress}%`;
+
+          // Dynamic logging description
+          const stepIndex = Math.min(Math.floor((progress / 100) * steps.length), steps.length - 1);
+          document.getElementById('compiler-status-label').textContent = steps[stepIndex];
+          document.getElementById('compiler-console-logs').textContent = `> ${steps[stepIndex]}`;
+
+          if (progress >= 100) {
+            clearInterval(interval);
+            buildZipFile(() => {
+              loader.classList.add('hidden');
+              btnGen.disabled = false;
+              btnGen.classList.remove('opacity-50', 'pointer-events-none');
+              btnDl.classList.remove('hidden');
+              
+              showToast('Android Project Compiled!', 'Your Gradle package is now structured, archived and ready for IDE importing.', 'sparkles', 'emerald');
+            });
+          }
+        }, 150);
+      }
+
+      // Create Gradle Project in JSZip
+      function buildZipFile(onCompleteCallback) {
+        const zip = new JSZip();
+        
+        // Base structures configurations
+        zip.file("gradle.properties", `org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8\nandroid.useAndroidX=true\nandroid.enableJetifier=true`);
+        zip.file("settings.gradle", generateCodeFile('settings'));
+        zip.file("build.gradle", `// Top-level build file common to all modules\nplugins {\n    id 'com.android.application' version '8.0.2' apply false\n}`);
+        
+        // Add offline guides and workflow builders directly into the downloadable zip package
+        zip.file("README.md", generateCodeFile('readme'));
+        zip.folder(".github").folder("workflows").file("android.yml", generateCodeFile('workflow'));
+
+        const appFolder = zip.folder("app");
+        appFolder.file("build.gradle", generateCodeFile('gradle'));
+        
+        const srcFolder = appFolder.folder("src");
+        const mainFolder = srcFolder.folder("main");
+        
+        // Manifest
+        mainFolder.file("AndroidManifest.xml", generateCodeFile('manifest'));
+
+        // Java path builder
+        const pathParts = config.packageName.split('.');
+        let currentPackageDir = mainFolder.folder("java");
+        pathParts.forEach(part => {
+          currentPackageDir = currentPackageDir.folder(part);
+        });
+        currentPackageDir.file("MainActivity.java", generateCodeFile('java'));
+
+        // Layout XML
+        const resFolder = mainFolder.folder("res");
+        resFolder.folder("layout").file("activity_main.xml", generateCodeFile('layout'));
+
+        // Values files
+        const valuesFolder = resFolder.folder("values");
+        valuesFolder.file("strings.xml", `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name">${config.appName}</string>\n</resources>`);
+        valuesFolder.file("colors.xml", `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="colorPrimary">#3b82f6</color>\n    <color name="colorPrimaryDark">#1d4ed8</color>\n    <color name="colorAccent">#6366f1</color>\n</resources>`);
+        valuesFolder.file("styles.xml", `<resources>\n    <style name="Theme.AppCompat.Light.NoActionBar" parent="Theme.AppCompat.Light.NoActionBar">\n        <item name="colorPrimary">@color/colorPrimary</item>\n        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>\n        <item name="colorAccent">@color/colorAccent</item>\n    </style>\n</resources>`);
+
+        // Adding Assets local HTML if selected
+        if (currentMode === 'html') {
+          mainFolder.folder("assets").file("index.html", generateCodeFile('html'));
+        }
+
+        // Handle App Launcher Icon Generator onto Canvas
+        const finalDrawCanvas = document.createElement('canvas');
+        finalDrawCanvas.width = 512;
+        finalDrawCanvas.height = 512;
+        const ctx = finalDrawCanvas.getContext('2d');
+
+        if (appIconBase64) {
+          // If custom uploader was utilized
+          const img = new Image();
+          img.onload = function() {
+            ctx.drawImage(img, 0, 0, 512, 512);
+            insertIconAndSplashAndZip(zip, appFolder, mainFolder, finalDrawCanvas, onCompleteCallback);
+          };
+          img.src = appIconBase64;
+        } else {
+          // Simple flat aesthetic system icon generator fallback drawable
+          ctx.fillStyle = '#3b82f6';
+          ctx.beginPath();
+          ctx.roundRect(0, 0, 512, 512, [96]);
+          ctx.fill();
+          
+          // Draw a neat white phone symbol
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 18;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          
+          // Phone frame
+          ctx.strokeRect(176, 96, 160, 320);
+          // Screen division info
+          ctx.beginPath();
+          ctx.moveTo(176, 128);
+          ctx.lineTo(336, 128);
+          ctx.moveTo(176, 360);
+          ctx.lineTo(336, 360);
+          ctx.stroke();
+          
+          insertIconAndSplashAndZip(zip, appFolder, mainFolder, finalDrawCanvas, onCompleteCallback);
+        }
+      }
+
+      function insertIconAndSplashAndZip(zip, appFolder, mainFolder, iconCanvas, onCompleteCallback) {
+        // Render generated canvas to Blob standard png arraybuffer file
+        iconCanvas.toBlob((blob) => {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            const buffer = e.target.result;
+            const mipmapFolder = mainFolder.folder("res").folder("mipmap-xxhdpi");
+            mipmapFolder.file("ic_launcher.png", buffer);
+            mipmapFolder.file("ic_launcher_round.png", buffer);
+
+            // Generate Splash Backdrop asset if uploaded, else slate theme
+            const splashCanvas = document.createElement('canvas');
+            splashCanvas.width = 1080;
+            splashCanvas.height = 1920;
+            const sCtx = splashCanvas.getContext('2d');
+
+            if (splashScreenBase64) {
+              const splImg = new Image();
+              splImg.onload = function() {
+                sCtx.drawImage(splImg, 0, 0, 1080, 1920);
+                saveSplashAndArchive(zip, mainFolder, splashCanvas, onCompleteCallback);
+              };
+              splImg.src = splashScreenBase64;
+            } else {
+              sCtx.fillStyle = '#1e1e2e';
+              sCtx.fillRect(0, 0, 1080, 1920);
+              
+              // Draw splash circle highlight accent
+              sCtx.fillStyle = '#3b82f6';
+              sCtx.beginPath();
+              sCtx.arc(540, 960, 60, 0, Math.PI * 2);
+              sCtx.fill();
+
+              saveSplashAndArchive(zip, mainFolder, splashCanvas, onCompleteCallback);
+            }
+          };
+          reader.readAsArrayBuffer(blob);
+        }, 'image/png');
+      }
+
+      function saveSplashAndArchive(zip, mainFolder, splashCanvas, onCompleteCallback) {
+        splashCanvas.toBlob((blob) => {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            const buffer = e.target.result;
+            mainFolder.folder("res").folder("drawable").file("splash.png", buffer);
+
+            // Finish compressing
+            zip.generateAsync({ type: "blob" }).then(function(content) {
+              generatedZipData = content;
+              onCompleteCallback();
+            });
+          };
+          reader.readAsArrayBuffer(blob);
+        }, 'image/png');
+      }
+
+      // Download trigger
+      function triggerGradleZipDownload() {
+        if (!generatedZipData) return;
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(generatedZipData);
+        link.download = `${config.appName.replace(/[^a-z0-9]/gi, '_')}_AndroidStudioProject.zip`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('Download Triggered', 'Successfully exported zip package. Read README for Android Studio project importing steps!', 'download', 'emerald');
+      }
+
+      // Beautiful customized non-blocking Toast feedback
+      function showToast(title, msg, iconName = 'check', barColor = 'blue') {
+        const toast = document.getElementById('toast-notification');
+        const iconWrap = document.getElementById('toast-icon-wrap');
+        const iconEl = document.getElementById('toast-icon');
+
+        document.getElementById('toast-title').textContent = title;
+        document.getElementById('toast-msg').textContent = msg;
+
+        // Custom branding classes loader
+        const colorClasses = {
+          blue: 'text-blue-500 bg-blue-500/10 dark:text-blue-400',
+          emerald: 'text-emerald-500 bg-emerald-500/10 dark:text-emerald-400',
+          indigo: 'text-indigo-500 bg-indigo-500/10 dark:text-indigo-400',
+          amber: 'text-amber-500 bg-amber-500/10 dark:text-amber-400',
+          red: 'text-red-500 bg-red-500/10 dark:text-red-400',
+          rose: 'text-rose-500 bg-rose-500/10 dark:text-rose-450'
+        };
+
+        iconWrap.className = `p-1.5 rounded-lg ${colorClasses[barColor] || colorClasses.blue}`;
+        iconEl.setAttribute('data-lucide', iconName);
+        lucide.createIcons();
+
+        // Animate pop entry
+        toast.className = 'fixed bottom-6 right-6 p-4 glass-bg max-w-sm rounded-[18px] shadow-2xl border border-slate-200/80 dark:border-slate-800/80 flex items-start gap-3 transform translate-y-0 opacity-100 transition-all duration-300 z-50 pointer-events-auto';
+        
+        setTimeout(() => {
+          toast.className = 'fixed bottom-6 right-6 p-4 glass-bg max-w-sm rounded-xl shadow-2xl border border-slate-500/10 flex items-start gap-3 transform translate-y-20 opacity-0 transition-all duration-300 z-50 pointer-events-none';
+        }, 5500);
+      }
+
+      // Toggle premium compilation tutorial accordion view
+      function toggleTutorialAccordion() {
+        const content = document.getElementById('tutorial-content');
+        const arrow = document.getElementById('tutorial-arrow');
+        if (content.classList.contains('hidden')) {
+          content.classList.remove('hidden');
+          arrow.style.transform = 'rotate(180deg)';
+        } else {
+          content.classList.add('hidden');
+          arrow.style.transform = 'rotate(0deg)';
+        }
+      }
+    </script>
+  </body>
+</html>

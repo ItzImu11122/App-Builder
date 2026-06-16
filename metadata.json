@@ -1,0 +1,6 @@
+{
+  "name": "HTML to Android App Builder",
+  "description": "Convert complete HTML files or website URLs into downloadable Android WebView app projects with custom icons and splash screens.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
